@@ -1,0 +1,2 @@
+import type {Report} from "@/lib/types";
+export default function ReportList({reports}:{reports:Report[]}){if(!reports.length)return <p className="muted">No reports are available yet.</p>;return <div className="report-list">{reports.map(r=><div className="report-row" key={r.id}><span className={"severity-dot "+r.severity.toLowerCase()}/><div className="report-copy"><b>{r.issue_type}</b><span>{r.location} · {new Date(r.created_at).toLocaleDateString()}</span></div><span className={"status-pill "+r.status.toLowerCase().replace(" ","-")}>{r.status}</span></div>)}</div>}

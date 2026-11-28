@@ -1,0 +1,24 @@
+create extension if not exists pgcrypto;
+create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,full_name text,role text not null default 'user' check(role in('user','admin')),created_at timestamptz not null default now());
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into public.profiles(id,full_name,role) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),'user') on conflict(id) do nothing; return new; end; $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+create table if not exists public.reports(id uuid primary key default gen_random_uuid(),legacy_id text unique,issue_type text not null,severity text not null check(severity in('High','Medium','Low')),status text not null default 'Open' check(status in('Open','In progress','Resolved')),location text not null,description text not null,lat double precision not null,lon double precision not null,image_url text,source text not null default 'Community',admin_note text,created_at timestamptz not null default now(),user_id uuid references auth.users(id) on delete set null);
+create index if not exists reports_created_at_idx on public.reports(created_at desc);
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.profiles where id=auth.uid() and role='admin'); $$;
+alter table public.profiles enable row level security;alter table public.reports enable row level security;
+drop policy if exists "Profiles own read" on public.profiles;
+create policy "Profiles own read" on public.profiles for select to authenticated using(id=auth.uid() or public.is_admin());
+drop policy if exists "Users insert own reports" on public.reports;
+create policy "Users insert own reports" on public.reports for insert to authenticated with check(user_id=auth.uid());
+drop policy if exists "Users own reports and admin all" on public.reports;
+create policy "Authenticated users can view community reports" on public.reports for select to authenticated using(true);
+drop policy if exists "Admin updates reports" on public.reports;
+create policy "Admin updates reports" on public.reports for update to authenticated using(public.is_admin()) with check(public.is_admin());
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('report-photos','report-photos',true,8388608,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=true,file_size_limit=8388608;
+drop policy if exists "User uploads own report photos" on storage.objects;
+create policy "User uploads own report photos" on storage.objects for insert to authenticated with check(bucket_id='report-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "Public can view report photos" on storage.objects;
+create policy "Public can view report photos" on storage.objects for select to public using(bucket_id='report-photos');
+-- After signing up with your own email, promote that account manually:
+-- update public.profiles set role='admin' where id=(select id from auth.users where email='YOUR_ADMIN_EMAIL');

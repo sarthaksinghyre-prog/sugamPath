@@ -1,0 +1,1 @@
+export type Report={id:string;issue_type:string;severity:"High"|"Medium"|"Low";status:"Open"|"In progress"|"Resolved";location:string;description:string;lat:number;lon:number;image_url:string|null;source:string;admin_note:string|null;created_at:string;user_id:string|null};

@@ -1,68 +1,215 @@
-# SugamPath — Vercel-ready accessibility platform
+# 🌍 SugamPath – AI-Powered Pedestrian Accessibility Platform
 
-A modern web conversion of the supplied Python/Streamlit prototype. It retains the original product direction: community barrier reporting, accessibility map, AI-assisted image screening, walking-route lookup, report follow-up and admin operations.
+**Making every journey safer, smarter, and more accessible.**
 
-## Architecture
-- Next.js App Router + TypeScript
-- Supabase Auth, PostgreSQL and Storage
-- Leaflet + OpenStreetMap
-- Gemini Vision (optional; API key stays server-side)
-- Vercel deployment
+SugamPath is an AI-powered pedestrian accessibility platform designed to identify, report, map, and monitor accessibility barriers in public spaces across India. It connects citizens and administrators through technology to encourage inclusive infrastructure and safer pedestrian mobility.
 
-## User portal
-- Sign up / sign in
-- Community dashboard and recent reports
-- Interactive map of submitted accessibility barriers
-- Submit a report with coordinates and optional photo
-- AI-assisted street-image screening
-- Walking route distance/time alternatives
+---
 
-## Admin portal
-- Protected `/admin` routes
-- Overview, report moderation and insights
-- Status updates enforced by Supabase Row Level Security
-- New accounts always receive the `user` role. The owner manually promotes a trusted account to `admin`.
+## 📌 Problem Statement
 
-## Local setup
-1. Install Node.js 20.9 or newer.
-2. Create a project at https://supabase.com.
-3. Run `supabase/schema.sql` in the Supabase SQL Editor.
-4. Copy `.env.example` to `.env.local` and set:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `GEMINI_API_KEY` (optional)
-6. Install and run:
-   ```bash
-   npm install
-   npm run dev
-   ```
-7. Open http://localhost:3000.
+Millions of pedestrians, particularly people with disabilities, senior citizens, and individuals with mobility challenges, encounter barriers such as:
 
-## Create the first admin
-1. Sign up using the admin email you control.
-2. Run in Supabase SQL Editor, replacing the email:
-   ```sql
-   update public.profiles set role='admin'
-   where id=(select id from auth.users where email='YOUR_ADMIN_EMAIL');
-   ```
-3. Sign out and back in, then open `/admin`.
+- Broken and uneven footpaths.
+- Missing wheelchair ramps.
+- Blocked pedestrian pathways.
+- Unsafe road crossings.
+- Missing tactile paving.
 
-Do not place a Supabase service-role key in browser code or commit it to GitHub. This app uses the public anon key with RLS.
+These barriers make independent movement difficult. SugamPath aims to make such problems visible and easier to address through a centralized digital platform.
 
-## Deploy on Vercel
-1. Push this folder to a GitHub repository.
-2. Import the repository in Vercel as a Next.js project.
-3. Add the same environment variables in Vercel → Project Settings → Environment Variables.
-4. Deploy; Vercel detects Next.js automatically.
-5. In Supabase → Authentication → URL Configuration, set the Site URL to the deployed domain and add your local and production redirect URLs.
-6. Test signup, sign-in, report submission, photo upload, AI scanner and admin status updates.
+## 💡 Key Features
 
-## Existing SQLite data
-The old `sugampath.db` is not copied into the Vercel deployment: local SQLite is not durable/shared in Vercel serverless functions. Use `scripts/export_sqlite.py` from the old project folder to create a CSV, review demo rows, then import into Supabase. The new schema retains the original report concepts and adds `user_id` and `image_url`. Old local `image_path` values need the actual images uploaded to the Supabase `report-photos` bucket first.
+### 1. Accessibility Map
+- Interactive map displaying reported accessibility barriers.
+- Location-based visualization of reported issues.
+- Helps users identify problematic public areas.
 
-## Honest limitations
-- Nominatim and OSRM public endpoints are prototype services and can rate-limit. Check their usage policies before high-volume use.
-- The route lookup returns walking-route alternatives only where the selected routing service supports them. It is not a wheelchair-accessibility guarantee and does not model every curb, slope, surface or temporary obstruction.
-- Gemini image screening is preliminary and can be wrong; human verification is required.
-- This does not issue a certified accessibility score.
-- Before public launch, add rate limiting, moderation/abuse controls, privacy and retention rules, and operational monitoring.
+### 2. AI Street Scanner
+- Uses Gemini AI for image-based analysis.
+- Analyzes uploaded street photographs.
+- Identifies potential pedestrian accessibility barriers.
+
+### 3. Smart Route Finder
+- Allows users to explore routes between locations.
+- Uses mapping and routing services.
+- Helps users consider reported accessibility obstacles.
+
+### 4. Community Reporting
+- Submit accessibility complaints.
+- Upload photographs of barriers.
+- Include descriptions and geographical locations.
+- Track the progress of submitted reports.
+
+### 5. Admin Dashboard
+- Secure administrator access.
+- Review and manage submitted reports.
+- Update issue statuses.
+- Monitor community submissions.
+
+### 6. Audit and Insights
+- Organized accessibility reports.
+- Overview of reported barriers.
+- Insights into recurring accessibility problems.
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js | Web application framework |
+| TypeScript | Application development |
+| Supabase | Authentication and database |
+| PostgreSQL | Data management |
+| Gemini AI | Image-based accessibility analysis |
+| Leaflet | Interactive mapping |
+| OpenStreetMap | Geographic data |
+| Vercel | Deployment and hosting |
+
+---
+
+## 📂 Project Structure
+
+```text
+SugamPath/
+│
+├── app/
+│   ├── admin/
+│   ├── dashboard/
+│   ├── login/
+│   ├── signup/
+│   ├── map/
+│   ├── report/
+│   └── ...
+│
+├── components/
+│   ├── AuthForm.tsx
+│   └── ...
+│
+├── lib/
+│   └── supabase/
+│       └── client.ts
+│
+├── supabase/
+│   ├── schema.sql
+│   └── demo_seed.sql
+│
+├── public/
+├── .env.example
+├── package.json
+└── README.md
+```
+
+---
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
+
+- Node.js (LTS recommended)
+- npm
+- Git
+- Supabase account
+- Gemini API key (for AI scanning)
+
+### Step 1: Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd SugamPath
+```
+
+### Step 2: Install Dependencies
+
+```bash
+npm install
+```
+
+### Step 3: Configure Environment Variables
+
+Create a `.env.local` file in the root directory.
+
+Add the following:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+```
+
+Replace the placeholders with your actual credentials.
+
+**Important:** Never upload `.env.local` or secret API keys to GitHub.
+
+### Step 4: Configure Supabase
+
+1. Create a Supabase project.
+2. Open the SQL Editor.
+3. Execute `supabase/schema.sql`.
+4. Optionally execute `supabase/demo_seed.sql` to insert sample demonstration records.
+5. Configure authentication and storage according to the project schema.
+
+### Step 5: Start the Development Server
+
+```bash
+npm run dev
+```
+
+Open your browser:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## 🚀 Deployment
+
+SugamPath is designed for deployment using Vercel.
+
+1. Push the project to GitHub.
+2. Open https://vercel.com/.
+3. Import your GitHub repository.
+4. Configure the required environment variables.
+5. Deploy the application.
+
+---
+
+## 🔐 Security
+
+- Supabase authentication for user accounts.
+- Role-based administrator access.
+- Database Row Level Security (RLS).
+- Server-side handling of sensitive AI credentials.
+- Protected administrative functionality.
+
+---
+
+## 🌱 Future Scope
+
+- Integration with municipal accessibility systems.
+- More advanced AI-based barrier detection.
+- Improved wheelchair-accessible route information.
+- Real-time accessibility notifications.
+- Support for additional Indian languages.
+- Community-driven accessibility scoring.
+
+---
+
+## 🎯 Social Impact
+
+SugamPath aims to promote inclusive urban development by connecting citizens with actionable accessibility information. It encourages communities to identify infrastructure problems and supports administrators in monitoring and addressing reported barriers.
+
+**Our Vision: A world where accessibility is not a privilege, but a fundamental part of every public space.**
+
+---
+
+## 👨‍💻 Project Information
+
+**Project Name:** SugamPath  
+**Category:** Artificial Intelligence / Smart Cities / Accessibility  
+**Primary Focus:** Pedestrian Accessibility and Inclusive Mobility  
+**Platform:** Web Application
+
+**SugamPath – Every Path Should Be Accessible.**

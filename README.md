@@ -425,9 +425,9 @@ SugamPath aims to make that information more visible through technology and comm
 
 ---
 
-## 📄 License
+## 📄 Credits
 
-No license has been specified in this repository.
+This project was made with the enormous help from our alumni's site <a href="https://vitsta360.techynar.com/">VITsta 360</a>
 
 If you intend to distribute or accept contributions to this project publicly, consider adding an appropriate `LICENSE` file before publishing.
 
